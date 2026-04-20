@@ -1,0 +1,54 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_feature-more-itertools-windowed_partial_windows-logic_algorithm-2bc394a8_claude-sonnet-4.6_z3rujqe9/repo  (read & edit files here)
+- Docker container: bugbash-2d1c54ec  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Sliding window producing extra garbage entries after upgrading to latest version
+
+Hi,
+
+I just upgraded more-itertools to the latest version and my data pipeline started producing wrong results. After some digging, I narrowed it down to the `windowed` function behaving differently when using a step size.
+
+I have a time series processing workflow where I use `windowed` with a step of 2 and a window size of 3 to grab overlapping chunks from sensor readings. After the upgrade, I'm getting extra bogus entries tacked on at the end of the output — entries that are filled with `None` values that shouldn't be there.
+
+For example, something like iterating over 7 data points with a window of 3 and step of 2 used to give me exactly 3 windows, but now I'm getting 4, where the last one has `None` padding that doesn't correspond to any real data. It's like the function is overshooting and producing one extra window at the tail end.
+
+The weird thing is it doesn't seem to happen in all cases — with certain combinations of data lengths and step sizes it works fine, but with others I get these phantom windows at the end. My data lengths vary so sometimes it works and sometimes it doesn't, which made it really hard to track down.
+
+This is breaking my downstream aggregation because I'm summing values in each window and the `None` entries cause TypeErrors. I had to add a workaround to filter out windows containing None, but that's fragile since None could be a legitimate data value in some of my other pipelines.
+
+Is this a known regression? Maybe something changed with how the end-of-sequence padding works? I'm on Python 3.11 on Ubuntu 22.04 if that matters.
+
+Thanks
+
+## Setup (if needed)
+```bash
+docker exec bugbash-2d1c54ec bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-more-itertools-windowed_partial_windows-logic_algorithm-2bc394a8_claude-sonnet-4.6_z3rujqe9/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-2d1c54ec bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-more-itertools-windowed_partial_windows-logic_algorithm-2bc394a8_claude-sonnet-4.6_z3rujqe9/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-more-itertools-windowed_partial_windows-logic_algorithm-2bc394a8_claude-sonnet-4.6_z3rujqe9/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-2d1c54ec bash -c "cd /repo && python3 -m pytest tests/test_more.py::WindowedTests::test_step -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-more-itertools-windowed_partial_windows-logic_algorithm-2bc394a8_claude-sonnet-4.6_z3rujqe9/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
