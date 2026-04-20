@@ -1065,21 +1065,21 @@ def windowed(seq, n, fillvalue=None, step=1, partial=True):
         return
     yield tuple(window)
 
-    # Create the filler for the next windows. The padding ensures
-    # we have just enough elements to fill the last window.
-    if not partial:
-        padding = ()
-    elif step == 1:
-        padding = ()
-    elif step >= n:
-        padding = (fillvalue,) * (n - 1)
-    else:
-        padding = (fillvalue,) * step
+    # Generate the rest of the windows. Padding is only added after we know
+    # the last stride was incomplete, which avoids emitting phantom windows.
+    while True:
+        chunk = tuple(islice(iterator, step))
+        if not chunk:
+            return
 
-    filler = map(window.append, chain(iterator, padding))
+        window.extend(chunk)
 
-    # Generate the rest of the windows
-    for _ in islice(filler, step - 1, None, step):
+        if len(chunk) < step:
+            if partial and len(chunk) > step - n:
+                window.extend((fillvalue,) * (step - len(chunk)))
+                yield tuple(window)
+            return
+
         yield tuple(window)
 
 
