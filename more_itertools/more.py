@@ -1074,7 +1074,7 @@ def windowed(seq, n, fillvalue=None, step=1, partial=True):
     elif step >= n:
         padding = (fillvalue,) * (n - 1)
     else:
-        padding = (fillvalue,) * step
+        padding = (fillvalue,) * (step - 1)
 
     filler = map(window.append, chain(iterator, padding))
 
